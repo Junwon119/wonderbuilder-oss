@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {validate,plan} from "../src/planner.mjs";
+const empty={version:1,categories:[],roles:[],channels:[]};
+const sample={version:1,categories:[{name:"support"}],roles:[{name:"helper"}],channels:[{name:"help",type:"text",parent:"support"}]};
+test("creates categories and roles before channels",()=>assert.deepEqual(plan(sample,empty).map(a=>a.kind),["category","role","channel"]));
+test("identical destination needs no actions",()=>assert.deepEqual(plan(sample,sample),[]));
+test("never deletes destination-only resources",()=>assert.deepEqual(plan(empty,sample),[]));
+test("skips existing roles",()=>assert.deepEqual(plan(sample,{...empty,roles:sample.roles}).map(a=>a.kind),["category","channel"]));
+test("rejects ambiguous names",()=>assert.throws(()=>validate({...sample,categories:[...sample.categories,...sample.categories]}),/duplicate/));
+test("rejects unknown parent",()=>assert.throws(()=>validate({...sample,channels:[{name:"x",type:"text",parent:"missing"}]}),/parent/));
+test("rejects everyone role",()=>assert.throws(()=>validate({...sample,roles:[{name:"@everyone"}]}),/role/));

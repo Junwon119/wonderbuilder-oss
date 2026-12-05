@@ -1,0 +1,15 @@
+{
+  "name": "wonderbuilder-oss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Experimental Discord server structure backup and restore CLI",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/cli.mjs && node --check src/planner.mjs"
+  }
+}
